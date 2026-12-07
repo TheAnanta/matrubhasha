@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Fraunces, Plus_Jakarta_Sans, Anek_Telugu } from "next/font/google";
+import { Poppins, Plus_Jakarta_Sans, Anek_Telugu } from "next/font/google";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT"], variable: "--display" });
+const display = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--display" });
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--body" });
 const telugu = Anek_Telugu({ subsets: ["telugu"], variable: "--telugu" });
 
