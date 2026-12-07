@@ -128,7 +128,7 @@ button:hover { border-color: var(--fg); }
 .models { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 3rem; }
 .model { padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 1.5rem; color: #fff; transition: opacity .8s, transform .3s; transition-delay: var(--d, 0s); }
 .nannaya { background: var(--accent); }
-.kavya { background: var(--green); }
+.unified { background: var(--green); }
 .model .tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: rgba(255,255,255,.18); padding: .3rem .75rem; border-radius: 99px; }
 .model h3 { font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.1; margin-top: 1rem; }
 .model .lang { opacity: .9; }
@@ -172,3 +172,16 @@ footer.site .te { color: var(--accent); font-size: 1.1rem; }
 }
 .pill { white-space: nowrap; }
 @media (max-width: 26rem) { .brand span:not(.te) { display: none; } }
+
+/* Same-looking dropdown in every browser, including Safari */
+select {
+  -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 2.5rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .9rem center;
+  line-height: 1.5; min-height: 2.9rem;
+}
+input, textarea { -webkit-appearance: none; appearance: none; }
+input[type="checkbox"] { -webkit-appearance: auto; appearance: auto; }
+
+footer.site { flex-wrap: wrap; text-align: left; }
+.copyright { margin-top: .35rem; font-size: .8rem; }
+.dark .body { color: #c9c9c9; }

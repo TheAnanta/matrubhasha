@@ -12,7 +12,7 @@ const SCENES: [string, string][] = [
   ["start", "The promise"],
   ["catch", "The catch"],
   ["why", "Why"],
-  ["who", "Who pays"],
+  ["who", "Who it’s for"],
   ["building", "What we build"],
   ["join", "Your part"],
 ];
@@ -20,14 +20,14 @@ const SCENES: [string, string][] = [
 const FLOATING = ["అ", "మా", "భా", "ష", "తె", "లు", "ను", "క"];
 
 const PEOPLE = [
-  ["రైతు", "A farmer", "can’t list a harvest on an app built for people who read and type."],
-  ["రోగి", "A patient", "gives up on a kiosk that doesn’t speak their language."],
-  ["విద్యార్థి", "A student", "misses a lesson that only exists in someone else’s language."],
+  ["రైతు", "Farmers", "could list a harvest, hear new orders and ask who is collecting, just by speaking."],
+  ["రోగి", "Rural clinics", "could take symptoms in the patient’s own words and get them to a doctor faster."],
+  ["విద్యార్థి", "Students", "could ask doubts and learn in their own language, even without steady internet."],
 ];
 
 const MODELS = [
   ["Nannaya", "Telugu", "40M · 120M", "Coming soon"],
-  ["Kavya", "Many Indian languages", "240M · 1B", "Planned"],
+  ["Unified", "Many Indian languages", "240M · 1B", "Planned"],
 ];
 
 const LATER = ["Panini · Sanskrit", "Kabir · Hindi", "Valluvar · Tamil", "Pampa · Kannada", "and more"];
@@ -104,13 +104,14 @@ export default function Home() {
               </small>
             </p>
           </div>
-          <Next to="who">So who pays the price?</Next>
+          <Next to="who">Imagine if it understood</Next>
         </section>
 
         {/* 4. Who pays */}
         <section id="who" className="scene dark">
-          <p className="kicker reveal">Who pays</p>
-          <h2 className="reveal">The people voice was <em>meant to help.</em></h2>
+          <p className="kicker reveal">Who it’s for</p>
+          <h2 className="reveal">Get this right, and voice <em>changes everything.</em></h2>
+          <p className="body reveal">A few of the places where understanding everyday speech could be a massive disrupter.</p>
           <ul className="people">
             {PEOPLE.map(([te, who, what], i) => (
               <li key={who} className="reveal" style={d(i * 0.15)}>
@@ -123,7 +124,7 @@ export default function Home() {
             Many have weak signal, and some of what they say should never leave their phone.
             So it has to work <em>offline.</em>
           </p>
-          <Next to="building">So what are we doing about it?</Next>
+          <Next to="building">So what are we building?</Next>
         </section>
 
         {/* 5. What we build */}
@@ -136,7 +137,7 @@ export default function Home() {
           </p>
           <div className="models">
             {MODELS.map(([name, lang, sizes, status], i) => (
-              <article key={name} className={`model reveal ${i ? "kavya" : "nannaya"}`} style={d(i * 0.15)}>
+              <article key={name} className={`model reveal ${i ? "unified" : "nannaya"}`} style={d(i * 0.15)}>
                 <p className="tag">{status}</p>
                 <h3>{name}</h3>
                 <p className="lang">{lang}</p>
@@ -145,8 +146,11 @@ export default function Home() {
             ))}
           </div>
           <p className="later reveal">Later: {LATER.join("  ·  ")}</p>
+          <p className="punch reveal">
+            Built for <em>developers and products</em> to put voice in the hands of people every app has left out.
+          </p>
           <p className="small reveal">
-            Sizes are parameter counts, from low-cost phones (Nannaya-40M) to servers (Kavya-1B). Device targets are
+            Sizes are parameter counts, from low-cost phones (Nannaya-40M) to servers (Unified-1B). Device targets are
             goals, not measured results. We have no finished model yet.
           </p>
           <Next to="join">This is where you come in</Next>
@@ -169,9 +173,12 @@ export default function Home() {
 
       <footer className="site">
         <MadeInIndia size="6rem" />
-        <p>
-          <span className="te" lang="te">మాతృభాష</span> Matrubhasha · Speech technology for the language you grew up with.
-        </p>
+        <div>
+          <p>
+            <span className="te" lang="te">మాతృభాష</span> Matrubhasha · Speech technology for the language you grew up with.
+          </p>
+          <p className="copyright">© {new Date().getFullYear()} Matrubhasha. An initiative by Ananta.</p>
+        </div>
       </footer>
       <ScrollEffects />
     </>
