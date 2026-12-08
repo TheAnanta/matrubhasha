@@ -58,7 +58,7 @@ export default function ShareForm({ t, errors }: { t: Dict["share"]; errors: Dic
       </label>
       <label className="check">
         <input type="checkbox" name="consent" required />
-        <span>{t.consent}</span>
+        <span>{t.consent} <a href="/privacy" target="_blank">{t.policyLink}</a></span>
       </label>
       <button className="primary" disabled={busy}>{t.send}</button>
       <p role="status">{status}</p>

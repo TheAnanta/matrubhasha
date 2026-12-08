@@ -70,6 +70,7 @@ export default function Story({ t }: { t: Dict }) {
             <a className="primary" href="#join">{t.hero.ctaVoice}</a>
             <a className="secondary" href="#updates">{t.hero.ctaUpdates}</a>
           </div>
+          <p className="crowd-note">{t.hero.crowd}</p>
           <div className="namaste" aria-label={t.hero.namasteLabel}>
             {ROWS.map((row, r) => (
               <div key={r} className="namaste-row" aria-hidden="true">
@@ -196,6 +197,7 @@ export default function Story({ t }: { t: Dict }) {
           <div>
             <p className="kicker reveal">{t.join.kicker}</p>
             <h2 className="reveal"><Em parts={t.join.h2} /></h2>
+            <p className="crowd reveal"><Em parts={t.join.crowd} /></p>
             <ul className="ways">
               {t.join.ways.map(([title, text], i) => (
                 <li key={title} className="reveal" style={d(i * 0.1)}><strong>{title}</strong> {text}</li>
@@ -223,6 +225,9 @@ export default function Story({ t }: { t: Dict }) {
           <p>
             <span className="te" lang="te">మాతృభాష</span> <span lang="en">Matrubhasha</span> · {t.footer.tagline}
           </p>
+          <nav className="legal-links" aria-label="Legal">
+            {t.footer.legal.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+          </nav>
           <p className="copyright">© {new Date().getFullYear()} {t.footer.copyright}</p>
         </div>
       </footer>

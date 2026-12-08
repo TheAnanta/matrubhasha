@@ -216,7 +216,10 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
           </div>
           <label className="check"><input type="checkbox" name="consent" value="yes" required /><span>{consent.required}</span></label>
           <label className="check"><input type="checkbox" name="publicDataset" value="yes" /><span>{consent.public} <em>{t.optional}</em></span></label>
-          <p className="fine">{t.keepNote}</p>
+          <p className="fine">
+            {t.keepNote}{" "}
+            {t.policies[0]}<a href="/privacy" target="_blank">{t.policies[1]}</a>{t.policies[2]}<a href="/terms" target="_blank">{t.policies[3]}</a>{t.policies[4]}
+          </p>
           <div className="rec-actions">
             <button type="button" onClick={() => dialog.current?.close()}>{t.cancel}</button>
             <button className="primary">{t.agree}</button>

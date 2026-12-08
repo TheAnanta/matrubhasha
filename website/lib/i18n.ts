@@ -28,6 +28,7 @@ export const en = {
     what: "Open speech-to-text models for Indian languages, small enough to run offline on any phone. Starting with Telugu.",
     ctaVoice: "Lend your voice",
     ctaUpdates: "Get updates",
+    crowd: "Built by the crowd. Lending your voice takes about a minute.",
     namasteLabel: "Namaste, in many Indian languages",
     next: "But there is a catch",
   },
@@ -102,6 +103,7 @@ export const en = {
   join: {
     kicker: "Your part",
     h2: ["Help India be ", "understood.", ""],
+    crowd: ["Matrubhasha is crowdsourced. Every recording comes from someone who chose to lend their voice, and together those voices can make a difference in many people’s lives. ", "It takes about a minute.", ""],
     ways: [
       ["Lend your voice.", "Speak naturally on a topic for a minute or two. It becomes the data our models learn from."],
       ["Tell us a problem.", "Where has a machine misunderstood you, or someone you know?"],
@@ -113,6 +115,7 @@ export const en = {
   },
   footer: {
     tagline: "Speech technology for the language you grew up with.",
+    legal: [["/privacy", "Privacy policy"], ["/terms", "Terms and conditions"], ["/data-rights", "Your data rights (DPDP)"]] as [string, string][],
     copyright: "Matrubhasha. An initiative by Ananta.",
   },
   demo: {
@@ -164,6 +167,7 @@ export const en = {
     optional: "(optional)",
     keepNote: "We do not ask for your name. We keep your recording until you ask us to delete it, using the recording ID we show you afterwards.",
     cancel: "Cancel",
+    policies: ["Read our ", "privacy policy", " and ", "terms", "."],
     agree: "I agree, start recording",
   },
   share: {
@@ -177,6 +181,7 @@ export const en = {
     hintLang: "te",
     consent: "I am 18 or older. Matrubhasha may store these details and contact me about this project. Nothing I write will be published without asking me first.",
     send: "Send",
+    policyLink: "How we use your details",
     sending: "Sending…",
     thanks: "Thank you. We have received it.",
   },
@@ -187,6 +192,7 @@ export const en = {
     roles: { developer: "Developer", funder: "Funder or investor", partner: "Partner organisation", supporter: "Supporter" } as Record<string, string>,
     consent: "Matrubhasha may email me updates about this project. I can ask to stop at any time.",
     send: "Keep me posted",
+    policyLink: "How we use your email",
     thanks: "You’re on the list. We’ll write when there is news.",
   },
   errors: {
@@ -235,6 +241,7 @@ export const te: Dict = {
     what: "భారతీయ భాషల కోసం ఓపెన్ స్పీచ్-టు-టెక్స్ట్ మోడళ్లు, ఇంటర్నెట్ లేకుండా ఏ ఫోన్‌లోనైనా పనిచేసేంత చిన్నవి. మొదట తెలుగుతో.",
     ctaVoice: "మీ గొంతు అందించండి",
     ctaUpdates: "అప్‌డేట్‌లు పొందండి",
+    crowd: "ప్రజల భాగస్వామ్యంతో నిర్మితం. మీ గొంతు అందించడానికి ఒక్క నిమిషం చాలు.",
     namasteLabel: "అనేక భారతీయ భాషల్లో నమస్తే",
     next: "కానీ ఒక చిక్కు ఉంది",
   },
@@ -309,6 +316,7 @@ export const te: Dict = {
   join: {
     kicker: "మీ పాత్ర",
     h2: ["భారతదేశపు మాట ", "అర్థమయ్యేలా", " చేయండి."],
+    crowd: ["మాతృభాష ప్రజల భాగస్వామ్యంతో నిర్మితమవుతోంది. ప్రతి రికార్డింగ్, తమ గొంతు అందించాలని ఎంచుకున్న ఒకరి నుంచి వస్తుంది. ఆ గొంతులన్నీ కలిస్తే ఎంతోమంది జీవితాల్లో మార్పు తేగలవు. ", "దీనికి ఒక్క నిమిషం చాలు.", ""],
     ways: [
       ["మీ గొంతు అందించండి.", "ఒక అంశంపై ఒకటి రెండు నిమిషాలు సహజంగా మాట్లాడండి. మా మోడళ్లు నేర్చుకునే డేటా అదే."],
       ["ఒక సమస్య చెప్పండి.", "యంత్రం మిమ్మల్ని, లేదా మీకు తెలిసినవారిని ఎక్కడ తప్పుగా అర్థం చేసుకుంది?"],
@@ -320,6 +328,7 @@ export const te: Dict = {
   },
   footer: {
     tagline: "మీరు పెరిగిన భాష కోసం స్పీచ్ టెక్నాలజీ.",
+    legal: [["/privacy", "గోప్యతా విధానం"], ["/terms", "నిబంధనలు, షరతులు"], ["/data-rights", "మీ డేటా హక్కులు (DPDP)"]],
     copyright: "మాతృభాష. Ananta చేపట్టిన ప్రయత్నం.",
   },
   demo: {
@@ -371,6 +380,7 @@ export const te: Dict = {
     optional: "(ఐచ్ఛికం)",
     keepNote: "మేము మీ పేరు అడగము. మీరు తొలగించమని అడిగేవరకు, తర్వాత చూపే రికార్డింగ్ ID ద్వారా, మీ రికార్డింగ్‌ను ఉంచుతాం.",
     cancel: "రద్దు చేయండి",
+    policies: ["మా ", "గోప్యతా విధానం", ", ", "నిబంధనలు", " చదవండి."],
     agree: "అంగీకరిస్తున్నాను, రికార్డింగ్ ప్రారంభించండి",
   },
   share: {
@@ -384,6 +394,7 @@ export const te: Dict = {
     hintLang: "te",
     consent: "నాకు 18 ఏళ్లు లేదా అంతకంటే ఎక్కువ. మాతృభాష ఈ వివరాలను నిల్వ చేసి, ఈ ప్రాజెక్ట్ గురించి నన్ను సంప్రదించవచ్చు. నన్ను అడగకుండా నేను రాసింది ఏదీ ప్రచురించబడదు.",
     send: "పంపండి",
+    policyLink: "మీ వివరాలను ఎలా వాడతాం",
     sending: "పంపుతోంది…",
     thanks: "ధన్యవాదాలు. మాకు అందింది.",
   },
@@ -394,6 +405,7 @@ export const te: Dict = {
     roles: { developer: "డెవలపర్", funder: "నిధులు ఇచ్చేవారు / పెట్టుబడిదారు", partner: "భాగస్వామి సంస్థ", supporter: "మద్దతుదారు" },
     consent: "ఈ ప్రాజెక్ట్ గురించి మాతృభాష నాకు అప్‌డేట్‌లు ఈమెయిల్ చేయవచ్చు. ఎప్పుడైనా ఆపమని అడగవచ్చు.",
     send: "నాకు తెలియజేయండి",
+    policyLink: "మీ ఈమెయిల్‌ను ఎలా వాడతాం",
     thanks: "మీ పేరు జాబితాలో ఉంది. వార్త ఉన్నప్పుడు రాస్తాం.",
   },
   errors: {
