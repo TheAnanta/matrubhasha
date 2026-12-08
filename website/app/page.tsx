@@ -1,4 +1,6 @@
 import ShareForm from "../components/ShareForm";
+import VoiceRecorder from "../components/VoiceRecorder";
+import JoinTabs from "../components/JoinTabs";
 import WordAnatomy from "../components/WordAnatomy";
 import HeroDemo from "../components/HeroDemo";
 import CountUp from "../components/CountUp";
@@ -14,7 +16,23 @@ const SCENES: [string, string][] = [
   ["why", "Why"],
   ["who", "Who it’s for"],
   ["building", "What we build"],
+  ["road", "The road"],
   ["join", "Your part"],
+];
+
+const ROAD = [
+  { status: "Done", items: ["Benchmarked six speech models on Telugu", "Built and tested our first fine-tuned model", "Spoke with farmers, health, education and edtech teams"] },
+  { status: "Now", items: ["Collecting real errors that change meaning", "Writing transcription rules for sandhi and suffixes", "Opening voice recordings on this site"] },
+  { status: "Next", items: ["A 5–10 hour pilot of everyday Telugu", "Recording stalls at community events", "50 hours of carefully transcribed speech"] },
+  { status: "Then", items: ["Nannaya-40M and 120M", "Tested on real low-cost phones", "Compared openly against other models"] },
+  { status: "Later", items: ["Kavya, our unified multilingual model", "A model of its own for each language"] },
+];
+
+const HOW = [
+  ["Real voices, with consent", "Everyday speech from the people we build for, recorded with their permission."],
+  ["Meaning over word counts", "We count the errors that change what someone meant, not just the spelling slips."],
+  ["Small enough for any phone", "Models that run offline, so no signal and no data plan are needed."],
+  ["Open to build on", "Tools developers and products can use to bring voice to everyone."],
 ];
 
 const FLOATING = ["అ", "మా", "భా", "ష", "తె", "లు", "ను", "క"];
@@ -26,8 +44,9 @@ const PEOPLE = [
 ];
 
 const MODELS = [
-  ["Nannaya", "Telugu", "40M · 120M", "Coming soon"],
-  ["Unified", "Many Indian languages", "240M · 1B", "Planned"],
+  { name: "Nannaya", lang: "Telugu", sizes: "40M · 120M", status: "Coming soon", style: "nannaya" },
+  { name: "Kavya", lang: "Unified multilingual model", sizes: "240M · 1B", status: "Planned", style: "kavya" },
+  { name: "Kavya-STT", lang: "Speech-to-text", sizes: "", status: "Coming later", style: "outline" },
 ];
 
 const LATER = [
@@ -142,12 +161,12 @@ export default function Home() {
             Then models small enough to run offline, from old phones to servers.
           </p>
           <div className="models">
-            {MODELS.map(([name, lang, sizes, status], i) => (
-              <article key={name} className={`model reveal ${i ? "unified" : "nannaya"}`} style={d(i * 0.15)}>
-                <p className="tag">{status}</p>
-                <h3>{name}</h3>
-                <p className="lang">{lang}</p>
-                <p className="sizes">{sizes}</p>
+            {MODELS.map((m, i) => (
+              <article key={m.name} className={`model reveal ${m.style}`} style={d(i * 0.15)}>
+                <p className="tag">{m.status}</p>
+                <h3>{m.name}</h3>
+                <p className="lang">{m.lang}</p>
+                {m.sizes && <p className="sizes">{m.sizes}</p>}
               </article>
             ))}
           </div>
@@ -173,24 +192,48 @@ export default function Home() {
             Built for <em>developers and products</em> to put voice in the hands of people every app has left out.
           </p>
           <p className="small reveal">
-            Sizes are parameter counts, from low-cost phones (Nannaya-40M) to servers (Unified-1B). Device targets are
+            Sizes are parameter counts, from low-cost phones (Nannaya-40M) to servers (Kavya-1B). Device targets are
             goals, not measured results. We have no finished model yet.
           </p>
-          <Next to="join">This is where you come in</Next>
+          <Next to="road">How do we get there?</Next>
         </section>
 
         {/* 6. Your part */}
+        {/* 6. The road */}
+        <section id="road" className="scene">
+          <p className="kicker reveal">The road</p>
+          <h2 className="reveal">Where we are, and <em>how we get there.</em></h2>
+          <ol className="road">
+            {ROAD.map((r, i) => (
+              <li key={r.status} className={`reveal ${r.status === "Done" ? "done" : r.status === "Now" ? "now" : ""}`} style={d(i * 0.1)}>
+                <span className="dot" aria-hidden="true" />
+                <p className="status">{r.status}{r.status === "Now" && <small>We are here</small>}</p>
+                <ul>{r.items.map((t) => <li key={t}>{t}</li>)}</ul>
+              </li>
+            ))}
+          </ol>
+          <ul className="how">
+            {HOW.map(([title, text], i) => (
+              <li key={title} className="reveal" style={d(i * 0.1)}><strong>{title}</strong><span>{text}</span></li>
+            ))}
+          </ul>
+          <Next to="join">This is where you come in</Next>
+        </section>
+
+        {/* 7. Your part */}
         <section id="join" className="scene join">
           <div>
             <p className="kicker reveal">Your part</p>
             <h2 className="reveal">Help India be <em>understood.</em></h2>
             <ul className="ways">
-              <li className="reveal"><strong>Tell us a problem.</strong> Where has a machine misunderstood you, or someone you know?</li>
-              <li className="reveal" style={d(0.1)}><strong>Lend your voice.</strong> A few minutes of everyday Telugu helps build the data.</li>
+              <li className="reveal"><strong>Lend your voice.</strong> Speak naturally on a topic for a minute or two. It becomes the data our models learn from.</li>
+              <li className="reveal" style={d(0.1)}><strong>Tell us a problem.</strong> Where has a machine misunderstood you, or someone you know?</li>
               <li className="reveal" style={d(0.2)}><strong>Support or partner.</strong> Fund, pilot or open doors with us.</li>
             </ul>
           </div>
-          <div className="form-card reveal" style={d(0.15)}><ShareForm /></div>
+          <div className="form-card reveal" style={d(0.15)}>
+            <JoinTabs speak={<VoiceRecorder />} write={<ShareForm />} />
+          </div>
         </section>
       </main>
 
