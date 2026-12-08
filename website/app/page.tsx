@@ -30,7 +30,13 @@ const MODELS = [
   ["Unified", "Many Indian languages", "240M · 1B", "Planned"],
 ];
 
-const LATER = ["Panini · Sanskrit", "Kabir · Hindi", "Valluvar · Tamil", "Pampa · Kannada", "and more"];
+const LATER = [
+  { name: "Panini", lang: "Sanskrit", script: "संस्कृतम्", code: "sa", why: "After the grammarian Pāṇini" },
+  { name: "Kabir", lang: "Hindi", script: "हिन्दी", code: "hi", why: "After the poet-saint Kabir" },
+  { name: "Valluvar", lang: "Tamil", script: "தமிழ்", code: "ta", why: "After the author of the Tirukkural" },
+  { name: "Pampa", lang: "Kannada", script: "ಕನ್ನಡ", code: "kn", why: "After the first great Kannada poet" },
+  { name: "More", lang: "Malayalam and others", script: "മലയാളം", code: "ml", why: "Names to come" },
+];
 
 function Next({ to, children }: { to: string; children: React.ReactNode }) {
   return (
@@ -145,7 +151,24 @@ export default function Home() {
               </article>
             ))}
           </div>
-          <p className="later reveal">Later: {LATER.join("  ·  ")}</p>
+          <div className="later reveal">
+            <p className="later-label">Coming later, one model for each language</p>
+            <ul className="sr-only">
+              {LATER.map((m) => <li key={m.name}>{m.name}: {m.lang}. {m.why}.</li>)}
+            </ul>
+            <div className="later-marquee" aria-hidden="true">
+              <div className="later-track">
+                {[0, 1].map((k) => LATER.map((m) => (
+                  <div key={`${k}-${m.name}`} className="later-card">
+                    <span className="script" lang={m.code}>{m.script}</span>
+                    <strong>{m.name}</strong>
+                    <span className="lang">{m.lang}</span>
+                    <span className="why-n">{m.why}</span>
+                  </div>
+                )))}
+              </div>
+            </div>
+          </div>
           <p className="punch reveal">
             Built for <em>developers and products</em> to put voice in the hands of people every app has left out.
           </p>
