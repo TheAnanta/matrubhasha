@@ -13,7 +13,9 @@ export function LanguageSwitch({ current, label }: { current: string; label: str
   return (
     <nav className="lang-switch" aria-label={label}>
       <a href={PATHS.en} lang="en" aria-current={current === "en" ? "page" : undefined} onClick={() => remember("en")}>EN</a>
-      <a href={PATHS.te} lang="te" aria-current={current === "te" ? "page" : undefined} onClick={() => remember("te")}>తెలుగు</a>
+      <a href={PATHS.te} lang="te" aria-current={current === "te" ? "page" : undefined} aria-label="తెలుగు" onClick={() => remember("te")}>
+        <span className="long">తెలుగు</span><span className="short" aria-hidden="true">తె</span>
+      </a>
     </nav>
   );
 }

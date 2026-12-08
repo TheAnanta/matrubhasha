@@ -44,11 +44,13 @@ export default function Story({ t }: { t: Dict }) {
       <header className="site">
         <a className="brand" href="#start">
           <span className="te" lang="te">మాతృభాష</span>
-          <span lang="en">Matrubhasha</span>
+          <span lang="en" className="brand-en">Matrubhasha</span>
         </a>
         <div className="header-actions">
           <LanguageSwitch current={t.lang} label={t.header.switchLabel} />
-          <a className="pill" href="#join">{t.header.join}</a>
+          <a className="pill" href="#join" aria-label={t.header.join}>
+            <span className="long">{t.header.join}</span><span className="short" aria-hidden="true">{t.header.joinShort}</span>
+          </a>
         </div>
       </header>
       <StoryNav scenes={t.scenes} label={t.storyLabel} />

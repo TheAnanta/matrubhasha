@@ -9,7 +9,7 @@ export const en = {
     description:
       "We are building open speech-to-text models for Indian languages, small enough to run offline on any phone. Starting with Telugu.",
   },
-  header: { join: "Join the initiative", switchLabel: "Choose language" },
+  header: { join: "Join the initiative", joinShort: "Join", switchLabel: "Choose language" },
   scenes: [
     ["start", "The promise"],
     ["catch", "The catch"],
@@ -216,7 +216,7 @@ export const te: Dict = {
     description:
       "భారతీయ భాషల కోసం, ఇంటర్నెట్ లేకుండా ఏ ఫోన్‌లోనైనా పనిచేసే ఓపెన్ స్పీచ్-టు-టెక్స్ట్ మోడళ్లను నిర్మిస్తున్నాం. మొదట తెలుగుతో.",
   },
-  header: { join: "ప్రయత్నంలో చేరండి", switchLabel: "భాషను ఎంచుకోండి" },
+  header: { join: "ప్రయత్నంలో చేరండి", joinShort: "చేరండి", switchLabel: "భాషను ఎంచుకోండి" },
   scenes: [
     ["start", "వాగ్దానం"],
     ["catch", "చిక్కు"],

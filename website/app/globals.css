@@ -210,7 +210,7 @@ footer.site .te { color: var(--accent); font-size: 1.1rem; }
   .badge .ring { transform: none; }
 }
 .pill { white-space: nowrap; }
-@media (max-width: 26rem) { .brand span:not(.te) { display: none; } }
+
 
 /* Same-looking dropdown in every browser, including Safari */
 select {
@@ -304,7 +304,7 @@ button.link { border: 0; padding: 0; justify-self: start; text-decoration: under
 .lang-switch a { padding: .3rem .7rem; border-radius: 99px; text-decoration: none; color: var(--muted); line-height: 1.4; white-space: nowrap; }
 .lang-switch a[lang="te"] { font-family: var(--telugu); font-size: .9rem; line-height: 1.25; }
 .lang-switch a[aria-current="page"] { background: #fff; color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-@media (max-width: 30rem) { .pill { padding: .45rem .85rem; font-size: .8rem; } .header-actions { gap: .4rem; } }
+
 
 /* ---------- First-visit language dialog ---------- */
 .lang-gate { margin: auto; width: min(30rem, calc(100% - 2rem)); border: 0; border-radius: 1.5rem; padding: clamp(1.5rem, 4vw, 2.25rem); box-shadow: 0 40px 80px -20px rgba(0,0,0,.4); color: var(--fg); text-align: center; }
@@ -369,4 +369,18 @@ button.link { border: 0; padding: 0; justify-self: start; text-decoration: under
 .scene:not(.dark) + .scene:not(.dark):not(#catch)::after {
   content: ""; position: absolute; top: 0; left: 50%; width: .5rem; height: .5rem; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 0 .4rem #fff; transform: translate(-50%, -50%);
+}
+
+/* ---------- Header on small screens: drop the English name, then shorten labels ---------- */
+header.site { gap: .75rem; }
+.brand { flex-shrink: 0; }
+.header-actions { min-width: 0; }
+.short { display: none; }
+@media (max-width: 40rem) { .brand-en { display: none; } }
+@media (max-width: 30rem) {
+  .header-actions { gap: .4rem; }
+  .pill { padding: .45rem .9rem; font-size: .85rem; }
+  .pill .long, .lang-switch .long { display: none; }
+  .pill .short, .lang-switch .short { display: inline; }
+  .lang-switch a { padding: .3rem .6rem; }
 }
