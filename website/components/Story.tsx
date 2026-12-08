@@ -212,7 +212,7 @@ export default function Story({ t }: { t: Dict }) {
             <JoinTabs
               t={t.tabs}
               speak={<VoiceRecorder t={t.recorder} errors={t.errors} lang={t.lang} />}
-              write={<ShareForm t={t.share} errors={t.errors} />}
+              write={<ShareForm t={t.share} errors={t.errors} lang={t.lang} />}
               updates={<NotifyForm t={t.notify} errors={t.errors} lang={t.lang} />}
             />
           </div>

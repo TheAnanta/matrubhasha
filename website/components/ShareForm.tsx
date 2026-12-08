@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
 import type { Dict } from "../lib/i18n";
+import Turnstile, { turnstileEnabled } from "./Turnstile";
 
-export default function ShareForm({ t, errors }: { t: Dict["share"]; errors: Dict["errors"] }) {
+export default function ShareForm({ t, errors, lang }: { t: Dict["share"]; errors: Dict["errors"]; lang: string }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [token, setToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -15,7 +18,7 @@ export default function ShareForm({ t, errors }: { t: Dict["share"]; errors: Dic
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), turnstile: token }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -28,6 +31,8 @@ export default function ShareForm({ t, errors }: { t: Dict["share"]; errors: Dic
       setStatus(errors.network);
     }
     setBusy(false);
+    setToken("");
+    setAttempt((a) => a + 1); // each check token works once
   }
 
   return (
@@ -60,7 +65,11 @@ export default function ShareForm({ t, errors }: { t: Dict["share"]; errors: Dic
         <input type="checkbox" name="consent" required />
         <span>{t.consent} <a href="/privacy" target="_blank">{t.policyLink}</a></span>
       </label>
-      <button className="primary" disabled={busy}>{t.send}</button>
+      <div className="hp" aria-hidden="true">
+        <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
+      </div>
+      <Turnstile key={attempt} onToken={setToken} lang={lang === "en" ? "en" : "auto"} />
+      <button className="primary" disabled={busy || (turnstileEnabled && !token)}>{t.send}</button>
       <p role="status">{status}</p>
     </form>
   );

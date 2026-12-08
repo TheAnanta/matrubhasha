@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AGES, CONSENT, GENDERS, PROMPTS } from "../lib/consent";
 import type { Dict } from "../lib/i18n";
+import Turnstile, { turnstileEnabled } from "./Turnstile";
 
 const MIN_SECONDS = 10;
 const MAX_SECONDS = 180;
@@ -23,6 +24,8 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
   const [details, setDetails] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [recordingId, setRecordingId] = useState("");
+  const [token, setToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   const dialog = useRef<HTMLDialogElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -112,6 +115,7 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
   }
 
   function discard() {
+    setToken("");
     setAudio(null);
     setSeconds(0);
     setPhase("idle");
@@ -126,6 +130,7 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
     body.append("promptId", prompt.id);
     body.append("seconds", String(seconds));
     body.append("lang", lang);
+    body.append("turnstile", token);
     Object.entries(details).forEach(([k, v]) => body.append(k, v));
     let problem = errors.network;
     try {
@@ -141,6 +146,8 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
     } catch {}
     setMessage(problem);
     setPhase("review");
+    setToken("");
+    setAttempt((a) => a + 1); // each check token works once
   }
 
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -180,9 +187,10 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
         {(phase === "review" || phase === "uploading") && audio && (
           <>
             <audio controls src={audio.url} />
+            <Turnstile key={attempt} onToken={setToken} lang={lang === "en" ? "en" : "auto"} />
             <div className="rec-actions">
               <button onClick={discard} disabled={phase === "uploading"}>{t.again}</button>
-              <button className="primary" onClick={submit} disabled={phase === "uploading"}>{t.send}</button>
+              <button className="primary" onClick={submit} disabled={phase === "uploading" || (turnstileEnabled && !token)}>{t.send}</button>
             </div>
           </>
         )}

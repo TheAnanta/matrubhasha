@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "recording": "node --env-file=.env.local scripts/recording.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",

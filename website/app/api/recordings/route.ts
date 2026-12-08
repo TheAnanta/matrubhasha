@@ -1,5 +1,6 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { AGES, CONSENT, CONSENT_VERSION, GENDERS, PROMPTS } from "../../../lib/consent";
+import { protect } from "../../../lib/protect";
 
 export const runtime = "nodejs";
 
@@ -29,6 +30,9 @@ export async function POST(request: Request) {
 
   const audio = form.get("audio");
   const field = (name: string) => String(form.get(name) ?? "").trim();
+
+  const blocked = await protect(request, "recordings", field("turnstile"));
+  if (blocked) return fail(blocked.error, blocked.status);
 
   if (field("consent") !== "yes") return fail("consent", 400);
   if (!(audio instanceof Blob) || audio.size === 0) return fail("empty", 400);

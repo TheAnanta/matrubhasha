@@ -53,6 +53,11 @@ export default function Privacy() {
         cookies. Our hosting and storage providers may process technical data, such as IP addresses, in their logs to
         deliver the site and protect it from abuse.
       </p>
+      <p>
+        To stop spam, we briefly count how often each IP address sends recordings or forms. These counts are kept
+        only in our server’s memory for up to a day and are never stored. Forms may also use Cloudflare Turnstile,
+        which checks that a person, not a bot, is sending, and does not use advertising cookies.
+      </p>
 
       <h2>2. Why we use it</h2>
       <ul>
@@ -74,7 +79,7 @@ export default function Privacy() {
       <ul>
         <li>
           <strong>Service providers</strong> who process data for us under contract, as Data Processors: Cloudflare
-          (storage of recordings), our website host, and the form service that receives messages and sign-ups.
+          (storage of recordings and the Turnstile spam check), our website host, and the form service that receives messages and sign-ups.
         </li>
         <li>
           <strong>Researchers and partners</strong> who help us transcribe, train or evaluate models, under

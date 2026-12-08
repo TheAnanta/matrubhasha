@@ -420,3 +420,8 @@ header.site { gap: .75rem; }
 .legal-page header.site .pill { white-space: nowrap; }
 .legal .legal-tabs a { color: var(--muted); }
 .legal .legal-tabs a[aria-current="page"] { color: #fff; }
+
+/* ---------- Spam protection ---------- */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.turnstile:empty { display: none; }
+.turnstile { justify-self: center; }
