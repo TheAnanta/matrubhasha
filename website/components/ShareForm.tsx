@@ -1,13 +1,8 @@
 "use client";
 import { useState } from "react";
+import type { Dict } from "../lib/i18n";
 
-const KINDS = {
-  problem: "Tell us a problem",
-  voice: "Contribute your voice",
-  support: "Support or partner",
-};
-
-export default function ShareForm() {
+export default function ShareForm({ t, errors }: { t: Dict["share"]; errors: Dict["errors"] }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -15,7 +10,7 @@ export default function ShareForm() {
     e.preventDefault();
     const form = e.currentTarget;
     setBusy(true);
-    setStatus("Sending…");
+    setStatus(t.sending);
     try {
       const res = await fetch("/api/submit", {
         method: "POST",
@@ -25,12 +20,12 @@ export default function ShareForm() {
       const data = await res.json();
       if (res.ok) {
         form.reset();
-        setStatus("Thank you. We have received it.");
+        setStatus(t.thanks);
       } else {
-        setStatus(data.error);
+        setStatus(errors[data.error] ?? errors.server);
       }
     } catch {
-      setStatus("Could not send. Check your connection and try again.");
+      setStatus(errors.network);
     }
     setBusy(false);
   }
@@ -38,37 +33,34 @@ export default function ShareForm() {
   return (
     <form onSubmit={submit}>
       <label>
-        I want to
+        {t.wantTo}
         <select name="kind">
-          {Object.entries(KINDS).map(([value, text]) => (
+          {Object.entries(t.kinds).map(([value, text]) => (
             <option key={value} value={value}>{text}</option>
           ))}
         </select>
       </label>
       <label>
-        Name
+        {t.name}
         <input name="name" required maxLength={100} autoComplete="name" />
       </label>
       <label>
-        Phone or email, so we can reply
+        {t.contact}
         <input name="contact" required maxLength={150} />
       </label>
       <label>
-        District or town
+        {t.place}
         <input name="place" maxLength={100} />
       </label>
       <label>
-        <span>Your message <span className="te" lang="te">(తెలుగులో కూడా రాయవచ్చు)</span></span>
+        <span>{t.message} <span className="te" lang={t.hintLang}>{t.messageHint}</span></span>
         <textarea name="message" required rows={5} maxLength={3000} />
       </label>
       <label className="check">
         <input type="checkbox" name="consent" required />
-        <span>
-          I am 18 or older. Matrubhasha may store these details and contact me about this project.
-          Nothing I write will be published without asking me first.
-        </span>
+        <span>{t.consent}</span>
       </label>
-      <button className="primary" disabled={busy}>Send</button>
+      <button className="primary" disabled={busy}>{t.send}</button>
       <p role="status">{status}</p>
     </form>
   );

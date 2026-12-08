@@ -6,6 +6,8 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; overflow-x: clip; }
+/* Latin from Poppins / Jakarta, Telugu from Anek Telugu, in every font stack. */
+body { --display: var(--poppins), var(--telugu); --body: var(--jakarta), var(--telugu); }
 body { background: var(--bg); color: var(--fg); font: 1.0625rem/1.7 var(--body), var(--telugu), system-ui, sans-serif; }
 .te { font-family: var(--telugu), sans-serif; }
 a { color: inherit; }
@@ -295,3 +297,76 @@ button.link { border: 0; padding: 0; justify-self: start; text-decoration: under
 
 /* Dash bullets for the milestone we are working on now */
 .road .now ul li::before { content: "– "; color: var(--accent); font-weight: 700; }
+
+/* ---------- Header language switch ---------- */
+.header-actions { display: flex; align-items: center; gap: .6rem; }
+.lang-switch { display: flex; padding: .2rem; border-radius: 99px; background: var(--soft); font-size: .8rem; font-weight: 700; }
+.lang-switch a { padding: .3rem .7rem; border-radius: 99px; text-decoration: none; color: var(--muted); line-height: 1.4; white-space: nowrap; }
+.lang-switch a[lang="te"] { font-family: var(--telugu); font-size: .9rem; line-height: 1.25; }
+.lang-switch a[aria-current="page"] { background: #fff; color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+@media (max-width: 30rem) { .pill { padding: .45rem .85rem; font-size: .8rem; } .header-actions { gap: .4rem; } }
+
+/* ---------- First-visit language dialog ---------- */
+.lang-gate { margin: auto; width: min(30rem, calc(100% - 2rem)); border: 0; border-radius: 1.5rem; padding: clamp(1.5rem, 4vw, 2.25rem); box-shadow: 0 40px 80px -20px rgba(0,0,0,.4); color: var(--fg); text-align: center; }
+.lang-gate::backdrop { background: rgba(17,17,17,.55); backdrop-filter: blur(4px); }
+.lang-gate[open] { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+.lang-gate-kicker { display: grid; gap: .25rem; font-family: var(--display); font-weight: 600; font-size: 1.2rem; line-height: 1.35; }
+.lang-gate-kicker .te { font-size: 1.1rem; color: var(--muted); font-weight: 500; }
+.lang-options { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1.5rem; }
+.lang-options button { display: grid; gap: .2rem; padding: 1.25rem 1rem; border-radius: 1.1rem; border: 2px solid var(--line); background: #fff; }
+.lang-options button:hover, .lang-options button:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.lang-options strong { font-family: var(--display); font-size: 1.6rem; line-height: 1.3; }
+.lang-options strong.te { font-family: var(--telugu); }
+.lang-options span { font-size: .85rem; color: var(--muted); }
+.lang-gate-fine { margin-top: 1.25rem; font-size: .8rem; color: var(--muted); }
+
+/* ---------- Hero: what we build, and the two buttons ---------- */
+.what { max-width: 36rem; margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 1.1rem; background: var(--soft); color: var(--fg); font-weight: 500; display: grid; gap: .3rem; animation: rise .9s .4s both; }
+.what-label { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.75rem; animation: rise .9s .5s both; }
+.cta a { padding: .85rem 1.6rem; border-radius: 99px; font-weight: 700; text-decoration: none; transition: background .2s, border-color .2s, transform .2s; }
+.cta a:hover { transform: translateY(-2px); }
+.cta .primary { background: var(--accent); color: #fff; box-shadow: 0 12px 24px -12px var(--accent); }
+.cta .primary:hover { background: #b93d0c; }
+.cta .secondary { border: 1.5px solid var(--fg); color: var(--fg); }
+.cta .secondary:hover { background: var(--fg); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .what, .cta, .lang-gate[open] { animation: none; } .cta a:hover { transform: none; } }
+
+/* ---------- Who we are, and get updates ---------- */
+.about { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.about h3 { font-size: 1.15rem; letter-spacing: -.01em; }
+.about p { margin-top: .5rem; color: var(--muted); font-size: .95rem; }
+.join-tabs { grid-template-columns: repeat(3, 1fr); }
+.join-tabs button { padding: .5rem .6rem; font-size: .92rem; }
+.notify-intro { color: var(--muted); font-size: .95rem; }
+.notify-done { padding: 2rem 0; text-align: center; font-family: var(--display); font-weight: 600; font-size: 1.3rem; color: var(--green); }
+#updates { scroll-margin-top: 5rem; }
+
+/* ---------- Telugu: taller script needs looser lines and no tight tracking ---------- */
+.story[lang="te"] :is(h1, h2, h3, .punch, .translation, .bubble .gloss) { letter-spacing: 0; }
+.story[lang="te"] h1 { line-height: 1.3; font-size: clamp(2.2rem, 7vw, 5rem); max-width: 16ch; }
+.story[lang="te"] h2 { line-height: 1.35; font-size: clamp(1.8rem, 4.6vw, 3.4rem); }
+.story[lang="te"] .punch { line-height: 1.5; }
+.story[lang="te"] :is(.kicker, .hero-kicker, .later-label, .what-label, .rec-label, .road .status small) { letter-spacing: .02em; }
+.story[lang="te"] .model h3, .story[lang="te"] .later-card strong { letter-spacing: -.02em; }
+.story[lang="te"] .body, .story[lang="te"] .lead { line-height: 1.85; }
+
+/* ---------- Catch: farmer photo, desaturated ---------- */
+/* Full bleed, touching the top of the scene, fading into white below. */
+.farmer { position: relative; align-self: center; width: 100vw !important; max-width: 100vw !important; height: clamp(18rem, 62svh, 38rem); margin: calc(-1 * clamp(3.5rem, 7vw, 5.5rem)) 0 clamp(2rem, 5vw, 3rem); overflow: hidden; }
+.farmer::after { content: ""; position: absolute; inset: auto 0 0; height: 35%; background: linear-gradient(to bottom, transparent, #fff); pointer-events: none; }
+.farmer img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 30%; filter: grayscale(1) contrast(1.08) brightness(.98); transform: scale(1.08); transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.js .farmer.in img, .farmer:not(.reveal) img { transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .farmer img { transform: none; transition: none; } }
+
+/* ---------- Divider between two white scenes in a row ---------- */
+/* Skips the catch scene, whose full-width photo already marks the break. */
+.scene:not(.dark) + .scene:not(.dark):not(#catch)::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: min(64rem, calc(100% - 2 * clamp(1.25rem, 6vw, 5rem))); height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent);
+}
+.scene:not(.dark) + .scene:not(.dark):not(#catch)::after {
+  content: ""; position: absolute; top: 0; left: 50%; width: .5rem; height: .5rem; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 .4rem #fff; transform: translate(-50%, -50%);
+}

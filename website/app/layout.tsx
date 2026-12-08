@@ -3,15 +3,13 @@ import Script from "next/script";
 import { Poppins, Plus_Jakarta_Sans, Anek_Telugu } from "next/font/google";
 import "./globals.css";
 
-const display = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--display" });
-const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--body" });
+const display = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--poppins" });
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--jakarta" });
 const telugu = Anek_Telugu({ subsets: ["telugu"], variable: "--telugu" });
 
+// Each page (English at /, Telugu at /te) sets its own title and description.
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://matrubhasha.co.in"),
-  title: "Matrubhasha: voice that understands the language you grew up with",
-  description:
-    "Voice unlocks and breaks India’s digital divide, but only if machines understand what you meant. We are building offline speech-to-text for everyday Telugu.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

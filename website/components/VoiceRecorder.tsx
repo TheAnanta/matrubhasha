@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AGES, CONSENT_PUBLIC, CONSENT_REQUIRED, GENDERS, PROMPTS } from "../lib/consent";
+import { AGES, CONSENT, GENDERS, PROMPTS } from "../lib/consent";
+import type { Dict } from "../lib/i18n";
 
 const MIN_SECONDS = 10;
 const MAX_SECONDS = 180;
@@ -12,7 +13,8 @@ function pickMimeType() {
   return types.find((t) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t)) ?? "";
 }
 
-export default function VoiceRecorder() {
+export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]; errors: Dict["errors"]; lang: string }) {
+  const consent = lang === "te" ? CONSENT.te : CONSENT.en;
   const [promptIndex, setPromptIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -43,7 +45,7 @@ export default function VoiceRecorder() {
     dialog.current?.close();
     setMessage("");
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setMessage("This browser cannot record audio. Please try a recent Chrome, Safari or Firefox.");
+      setMessage(errors.unsupported);
       return;
     }
     let stream: MediaStream;
@@ -53,7 +55,7 @@ export default function VoiceRecorder() {
         audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch {
-      setMessage("We could not use your microphone. Please allow microphone access and try again.");
+      setMessage(errors.mic);
       return;
     }
 
@@ -102,7 +104,7 @@ export default function VoiceRecorder() {
 
   function stop() {
     if (seconds < MIN_SECONDS) {
-      setMessage(`Please keep talking for at least ${MIN_SECONDS} seconds.`);
+      setMessage(t.tooShort);
       return;
     }
     setMessage("");
@@ -118,23 +120,27 @@ export default function VoiceRecorder() {
   async function submit() {
     if (!audio) return;
     setPhase("uploading");
-    setMessage("Uploading…");
+    setMessage(t.uploading);
     const body = new FormData();
     body.append("audio", audio.blob);
     body.append("promptId", prompt.id);
     body.append("seconds", String(seconds));
+    body.append("lang", lang);
     Object.entries(details).forEach(([k, v]) => body.append(k, v));
+    let problem = errors.network;
     try {
       const res = await fetch("/api/recordings", { method: "POST", body });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setRecordingId(data.id);
-      setMessage("");
-      setPhase("done");
-    } catch (e) {
-      setMessage(e instanceof Error && e.message ? e.message : "Upload failed. Check your connection and try again.");
-      setPhase("review");
-    }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.id) {
+        setRecordingId(data.id);
+        setMessage("");
+        setPhase("done");
+        return;
+      }
+      problem = errors[data.error] ?? errors.server;
+    } catch {}
+    setMessage(problem);
+    setPhase("review");
   }
 
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -142,23 +148,23 @@ export default function VoiceRecorder() {
   if (phase === "done") {
     return (
       <div className="recorder done-state">
-        <p className="big-thanks">ధన్యవాదాలు! Thank you.</p>
-        <p>Your voice is now part of the data that will teach machines to understand Telugu.</p>
-        <p className="rec-id">Recording ID: <code>{recordingId}</code></p>
-        <p className="fine">Keep this ID. Send it to us if you ever want the recording deleted.</p>
-        <button className="primary" onClick={() => { discard(); nextPrompt(); }}>Record another topic</button>
+        <p className="big-thanks">{t.thanks}</p>
+        <p>{t.doneText}</p>
+        <p className="rec-id">{t.idLabel} <code>{recordingId}</code></p>
+        <p className="fine">{t.keepId}</p>
+        <button className="primary" onClick={() => { discard(); nextPrompt(); }}>{t.recordAnother}</button>
       </div>
     );
   }
 
   return (
     <div className="recorder">
-      <p className="rec-label">Talk about this, in your own words</p>
+      <p className="rec-label">{t.label}</p>
       <div className="prompt" aria-live="polite">
         <p className="te" lang="te">{prompt.te}</p>
-        <p className="prompt-en">{prompt.en}</p>
+        {t.showEnglish && <p className="prompt-en" lang="en">{prompt.en}</p>}
       </div>
-      {phase === "idle" && <button className="link" onClick={nextPrompt}>Give me another topic</button>}
+      {phase === "idle" && <button className="link" onClick={nextPrompt}>{t.another}</button>}
 
       <div className={`rec-stage is-${phase}`}>
         {phase === "recording" && (
@@ -169,57 +175,51 @@ export default function VoiceRecorder() {
           </div>
         )}
         {phase === "recording" && <p className="timer"><span className="rec-dot" /> {time} <small>/ 3:00</small></p>}
-        {phase === "idle" && <button className="primary mic" onClick={() => dialog.current?.showModal()}>● Start recording</button>}
-        {phase === "recording" && <button className="primary mic" onClick={stop}>■ Stop</button>}
+        {phase === "idle" && <button className="primary mic" onClick={() => dialog.current?.showModal()}>{t.start}</button>}
+        {phase === "recording" && <button className="primary mic" onClick={stop}>{t.stop}</button>}
         {(phase === "review" || phase === "uploading") && audio && (
           <>
             <audio controls src={audio.url} />
             <div className="rec-actions">
-              <button onClick={discard} disabled={phase === "uploading"}>Record again</button>
-              <button className="primary" onClick={submit} disabled={phase === "uploading"}>Send recording</button>
+              <button onClick={discard} disabled={phase === "uploading"}>{t.again}</button>
+              <button className="primary" onClick={submit} disabled={phase === "uploading"}>{t.send}</button>
             </div>
           </>
         )}
       </div>
       <p role="status" className="rec-message">{message}</p>
-      <p className="fine">Speak naturally, as you would to a friend. Please do not say your name, phone number or other private details.</p>
+      <p className="fine">{t.privacy}</p>
 
       <dialog ref={dialog} className="consent" aria-labelledby="consent-title">
         <form method="dialog" onSubmit={(e) => { e.preventDefault(); start(e.currentTarget); }}>
-          <h3 id="consent-title">Before you record</h3>
-          <p>
-            Your recording helps build speech technology for Indian languages. Please read this and tell us a little
-            about yourself. This helps us check the models work for everyone.
-          </p>
+          <h3 id="consent-title">{t.dialogTitle}</h3>
+          <p>{t.dialogIntro}</p>
           <div className="consent-grid">
-            <label>Age
+            <label>{t.age}
               <select name="age" required defaultValue="">
-                <option value="" disabled>Choose</option>
+                <option value="" disabled>{t.choose}</option>
                 {AGES.map((a) => <option key={a}>{a}</option>)}
               </select>
             </label>
-            <label>Gender
+            <label>{t.gender}
               <select name="gender" required defaultValue="">
-                <option value="" disabled>Choose</option>
-                {GENDERS.map((g) => <option key={g}>{g}</option>)}
+                <option value="" disabled>{t.choose}</option>
+                {GENDERS.map((g) => <option key={g} value={g}>{t.genders[g]}</option>)}
               </select>
             </label>
-            <label>District or town<input name="district" required maxLength={80} /></label>
-            <label>First language
+            <label>{t.district}<input name="district" required maxLength={80} /></label>
+            <label>{t.firstLanguage}
               <select name="firstLanguage" defaultValue="Telugu">
-                <option>Telugu</option><option>Other</option>
+                <option value="Telugu">{t.telugu}</option><option value="Other">{t.other}</option>
               </select>
             </label>
           </div>
-          <label className="check"><input type="checkbox" name="consent" value="yes" required /><span>{CONSENT_REQUIRED}</span></label>
-          <label className="check"><input type="checkbox" name="publicDataset" value="yes" /><span>{CONSENT_PUBLIC} <em>(optional)</em></span></label>
-          <p className="fine">
-            We do not ask for your name. We keep your recording until you ask us to delete it, using the recording ID
-            we show you afterwards.
-          </p>
+          <label className="check"><input type="checkbox" name="consent" value="yes" required /><span>{consent.required}</span></label>
+          <label className="check"><input type="checkbox" name="publicDataset" value="yes" /><span>{consent.public} <em>{t.optional}</em></span></label>
+          <p className="fine">{t.keepNote}</p>
           <div className="rec-actions">
-            <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
-            <button className="primary">I agree, start recording</button>
+            <button type="button" onClick={() => dialog.current?.close()}>{t.cancel}</button>
+            <button className="primary">{t.agree}</button>
           </div>
         </form>
       </dialog>

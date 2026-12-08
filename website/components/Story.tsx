@@ -1,0 +1,231 @@
+import type { Dict } from "../lib/i18n";
+import ShareForm from "./ShareForm";
+import VoiceRecorder from "./VoiceRecorder";
+import NotifyForm from "./NotifyForm";
+import JoinTabs from "./JoinTabs";
+import WordAnatomy from "./WordAnatomy";
+import HeroDemo from "./HeroDemo";
+import CountUp from "./CountUp";
+import ScrollEffects from "./ScrollEffects";
+import MadeInIndia from "./MadeInIndia";
+import StoryNav from "./StoryNav";
+import { LanguageGate, LanguageSwitch } from "./Language";
+
+const d = (s: number) => ({ ["--d" as string]: `${s}s` });
+
+// "Namaste" and its everyday equivalents across India.
+const GREETINGS: [string, string][] = [
+  ["te", "నమస్తే"], ["hi", "नमस्ते"], ["ta", "வணக்கம்"], ["kn", "ನಮಸ್ಕಾರ"], ["ml", "നമസ്കാരം"],
+  ["bn", "নমস্কার"], ["gu", "નમસ્તે"], ["mr", "नमस्कार"], ["pa", "ਸਤ ਸ੍ਰੀ ਅਕਾਲ"], ["or", "ନମସ୍କାର"],
+  ["as", "নমস্কাৰ"], ["ur", "آداب"], ["en", "Namaste"],
+];
+// Each row starts at a different point in the list so the rows never line up.
+const ROWS = [0, 4, 8].map((start) => [...GREETINGS.slice(start), ...GREETINGS.slice(0, start)]);
+
+// A heading or line with one highlighted part: [before, highlighted, after].
+function Em({ parts }: { parts: string[] }) {
+  return <>{parts[0]}<em>{parts[1]}</em>{parts[2]}</>;
+}
+
+function Next({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <a className="next reveal" href={`#${to}`}>
+      <span>{children}</span>
+      <span className="arrow" aria-hidden="true">↓</span>
+    </a>
+  );
+}
+
+export default function Story({ t }: { t: Dict }) {
+  const [h1Before, digital, divide, h1After] = t.hero.h1;
+  return (
+    <div className="story" lang={t.lang}>
+      <div className="progress" aria-hidden="true" />
+      <header className="site">
+        <a className="brand" href="#start">
+          <span className="te" lang="te">మాతృభాష</span>
+          <span lang="en">Matrubhasha</span>
+        </a>
+        <div className="header-actions">
+          <LanguageSwitch current={t.lang} label={t.header.switchLabel} />
+          <a className="pill" href="#join">{t.header.join}</a>
+        </div>
+      </header>
+      <StoryNav scenes={t.scenes} label={t.storyLabel} />
+
+      <main>
+        {/* 1. The promise */}
+        <section id="start" className="scene hero">
+          <div className="hero-badge"><MadeInIndia /></div>
+          <p className="hero-kicker">{t.hero.kicker}</p>
+          <h1>{h1Before}<em className="bridge"><span>{digital}</span> <span>{divide}</span></em>{h1After}</h1>
+          <p className="lead">{t.hero.lead}</p>
+          <p className="what">
+            <span className="what-label">{t.hero.whatLabel}</span>
+            {t.hero.what}
+          </p>
+          <div className="cta">
+            <a className="primary" href="#join">{t.hero.ctaVoice}</a>
+            <a className="secondary" href="#updates">{t.hero.ctaUpdates}</a>
+          </div>
+          <div className="namaste" aria-label={t.hero.namasteLabel}>
+            {ROWS.map((row, r) => (
+              <div key={r} className="namaste-row" aria-hidden="true">
+                {[0, 1].map((copy) => row.map(([lang, word]) => (
+                  <span key={`${copy}-${lang}`} lang={lang} className={lang === "te" ? "te home" : ""}>{word}</span>
+                )))}
+              </div>
+            ))}
+          </div>
+          <Next to="catch">{t.hero.next}</Next>
+        </section>
+
+        {/* 2. The catch */}
+        <section id="catch" className="scene">
+          <figure className="farmer reveal">
+            <img src="/farmer-field.jpg" alt={t.catch.photoAlt} width={2000} height={1120} loading="lazy" decoding="async" />
+          </figure>
+          <p className="kicker reveal">{t.catch.kicker}</p>
+          <h2 className="reveal"><Em parts={t.catch.h2} /></h2>
+          <p className="body reveal">{t.catch.body}</p>
+          <HeroDemo t={t.demo} />
+          <p className="punch reveal">{t.catch.punch}</p>
+          <Next to="why">{t.catch.next}</Next>
+        </section>
+
+        {/* 3. Why */}
+        <section id="why" className="scene">
+          <p className="kicker reveal">{t.why.kicker}</p>
+          <h2 className="reveal"><Em parts={t.why.h2} /></h2>
+          <p className="body reveal">{t.why.body}</p>
+          <div className="reveal"><WordAnatomy t={t.anatomy} /></div>
+          <div className="stat reveal">
+            <strong><CountUp to={3.6} suffix="×" /></strong>
+            <p>
+              {t.why.stat}
+              <small>
+                {t.why.source[0]}
+                <a href="https://arxiv.org/abs/2604.19151">{t.why.source[1]}</a>
+                {t.why.source[2]}
+              </small>
+            </p>
+          </div>
+          <Next to="who">{t.why.next}</Next>
+        </section>
+
+        {/* 4. Who it's for */}
+        <section id="who" className="scene dark">
+          <p className="kicker reveal">{t.who.kicker}</p>
+          <h2 className="reveal"><Em parts={t.who.h2} /></h2>
+          <p className="body reveal">{t.who.body}</p>
+          <ul className="people">
+            {t.who.people.map(([te, who, what], i) => (
+              <li key={who} className="reveal" style={d(i * 0.15)}>
+                <span className="te" lang="te">{te}</span>
+                <p><strong>{who}</strong> {what}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="punch reveal"><Em parts={t.who.punch} /></p>
+          <Next to="building">{t.who.next}</Next>
+        </section>
+
+        {/* 5. What we build */}
+        <section id="building" className="scene">
+          <p className="kicker reveal">{t.building.kicker}</p>
+          <h2 className="reveal"><Em parts={t.building.h2} /></h2>
+          <p className="body reveal">{t.building.body}</p>
+          <div className="models">
+            {t.building.models.map((m, i) => (
+              <article key={m.name} className={`model reveal ${m.style}`} style={d(i * 0.15)}>
+                <p className="tag">{m.status}</p>
+                <h3 lang="en">{m.name}</h3>
+                <p className="lang">{m.lang}</p>
+                {m.sizes && <p className="sizes">{m.sizes}</p>}
+              </article>
+            ))}
+          </div>
+          <div className="later reveal">
+            <p className="later-label">{t.building.laterLabel}</p>
+            <ul className="sr-only">
+              {t.building.later.map((m) => <li key={m.code}>{m.name}: {m.lang}. {m.why}.</li>)}
+            </ul>
+            <div className="later-marquee" aria-hidden="true">
+              <div className="later-track">
+                {[0, 1].map((k) => t.building.later.map((m) => (
+                  <div key={`${k}-${m.code}`} className="later-card">
+                    <span className="script" lang={m.code}>{m.script}</span>
+                    <strong>{m.name}</strong>
+                    <span className="lang">{m.lang}</span>
+                    <span className="why-n">{m.why}</span>
+                  </div>
+                )))}
+              </div>
+            </div>
+          </div>
+          <p className="punch reveal"><Em parts={t.building.punch} /></p>
+          <p className="small reveal">{t.building.small}</p>
+          <Next to="road">{t.building.next}</Next>
+        </section>
+
+        {/* 6. The road */}
+        <section id="road" className="scene">
+          <p className="kicker reveal">{t.road.kicker}</p>
+          <h2 className="reveal"><Em parts={t.road.h2} /></h2>
+          <ol className="road">
+            {t.road.steps.map((r, i) => (
+              <li key={r.key} className={`reveal ${r.key === "done" || r.key === "now" ? r.key : ""}`} style={d(i * 0.1)}>
+                <span className="dot" aria-hidden="true" />
+                <p className="status">{r.status}{r.key === "now" && <small>{t.road.here}</small>}</p>
+                <ul>{r.items.map((item) => <li key={item}>{item}</li>)}</ul>
+              </li>
+            ))}
+          </ol>
+          <ul className="how">
+            {t.road.how.map(([title, text], i) => (
+              <li key={title} className="reveal" style={d(i * 0.1)}><strong>{title}</strong><span>{text}</span></li>
+            ))}
+          </ul>
+          <Next to="join">{t.road.next}</Next>
+        </section>
+
+        {/* 7. Your part */}
+        <section id="join" className="scene join">
+          <div>
+            <p className="kicker reveal">{t.join.kicker}</p>
+            <h2 className="reveal"><Em parts={t.join.h2} /></h2>
+            <ul className="ways">
+              {t.join.ways.map(([title, text], i) => (
+                <li key={title} className="reveal" style={d(i * 0.1)}><strong>{title}</strong> {text}</li>
+              ))}
+            </ul>
+            <div className="about reveal">
+              <h3>{t.join.aboutTitle}</h3>
+              <p>{t.join.about}</p>
+            </div>
+          </div>
+          <div id="updates" className="form-card reveal" style={d(0.15)}>
+            <JoinTabs
+              t={t.tabs}
+              speak={<VoiceRecorder t={t.recorder} errors={t.errors} lang={t.lang} />}
+              write={<ShareForm t={t.share} errors={t.errors} />}
+              updates={<NotifyForm t={t.notify} errors={t.errors} lang={t.lang} />}
+            />
+          </div>
+        </section>
+      </main>
+
+      <footer className="site">
+        <MadeInIndia size="6rem" />
+        <div>
+          <p>
+            <span className="te" lang="te">మాతృభాష</span> <span lang="en">Matrubhasha</span> · {t.footer.tagline}
+          </p>
+          <p className="copyright">© {new Date().getFullYear()} {t.footer.copyright}</p>
+        </div>
+      </footer>
+      <LanguageGate current={t.lang} />
+      <ScrollEffects />
+    </div>
+  );
+}
