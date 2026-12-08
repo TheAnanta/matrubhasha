@@ -35,14 +35,15 @@ header.site { position: sticky; top: 0; z-index: 20; display: flex; justify-cont
 @media (max-width: 64rem) { .story-nav { display: none; } }
 
 /* ---------- Scenes ---------- */
-.scene { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: clamp(5rem, 10vw, 8rem) clamp(1.25rem, 6vw, 5rem); position: relative; }
+/* Scenes size to their content; only the hero fills the first screen. */
+.scene { display: flex; flex-direction: column; justify-content: center; padding: clamp(3.5rem, 7vw, 5.5rem) clamp(1.25rem, 6vw, 5rem); position: relative; scroll-margin-top: 3.5rem; }
 .scene > * { width: 100%; max-width: 64rem; margin-inline: auto; }
 .kicker { font-family: var(--display); font-weight: 600; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
-.punch { font-family: var(--display); font-weight: 600; font-size: clamp(1.4rem, 3.4vw, 2.2rem); line-height: 1.3; letter-spacing: -.02em; margin-top: 3rem; max-width: 34rem; }
+.punch { font-family: var(--display); font-weight: 600; font-size: clamp(1.4rem, 3.4vw, 2.2rem); line-height: 1.3; letter-spacing: -.02em; margin-top: 2.25rem; max-width: 34rem; }
 .punch em { font-style: normal; color: var(--accent); }
 
 /* "Next" hook at the end of each scene */
-.next { display: inline-flex; flex-direction: column; align-items: center; gap: .5rem; align-self: center; width: auto !important; margin-top: clamp(3rem, 7vw, 5rem); text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 1.15rem; }
+.next { display: inline-flex; flex-direction: column; align-items: center; gap: .5rem; align-self: center; width: auto !important; margin-top: clamp(2rem, 4.5vw, 3rem); text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 1.15rem; }
 .next .arrow { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1.3rem; animation: bob 1.8s ease-in-out infinite; transition: transform .2s; }
 .next:hover .arrow { transform: scale(1.1); }
 @keyframes bob { 50% { translate: 0 6px; } }
@@ -50,22 +51,40 @@ header.site { position: sticky; top: 0; z-index: 20; display: flex; justify-cont
 /* ---------- 1. Hero ---------- */
 .hero { text-align: center; overflow: hidden; min-height: calc(100svh - 3.5rem); }
 .hero > * { position: relative; }
-.eyebrow { display: inline-block; width: auto !important; align-self: center; font-weight: 600; color: var(--green); background: #ecfdf3; border-radius: 99px; padding: .4rem 1.1rem; margin-bottom: 1.75rem; font-size: .95rem; }
+.hero-kicker { font-family: var(--display); font-weight: 600; font-size: .85rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; }
 .lead { max-width: 36rem; font-size: clamp(1.1rem, 2.2vw, 1.3rem); color: var(--muted); margin-top: 1.75rem; }
 .lead strong { color: var(--fg); }
-.floating { position: absolute !important; inset: 0; max-width: none !important; pointer-events: none; }
-.floating span { position: absolute; font-size: clamp(5rem, 14vw, 12rem); color: var(--accent); opacity: .06; line-height: 1; animation: drift calc(14s + var(--i) * 2s) ease-in-out infinite alternate; }
-.floating span:nth-child(even) { color: var(--green); }
-@keyframes drift { to { transform: translateY(-40px) rotate(6deg); } }
+/* Three rows of "namaste" in many languages, below the intro */
+.namaste { position: relative; align-self: center; width: 100vw !important; max-width: 100vw !important; margin-top: clamp(2.5rem, 6vw, 4rem); display: grid; gap: .6rem; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); animation: rise .9s .5s both; }
+.namaste-row { display: flex; width: max-content; animation: namaste 60s linear infinite; }
+.namaste-row:nth-child(2) { animation-direction: reverse; animation-duration: 75s; }
+.namaste-row:nth-child(3) { animation-duration: 50s; }
+.namaste-row span { font-size: clamp(1.5rem, 3.6vw, 2.5rem); line-height: 1.5; font-weight: 600; white-space: nowrap; color: var(--fg); padding: 0 clamp(1rem, 2.5vw, 2rem); position: relative; }
+.namaste-row span::after { content: ""; position: absolute; right: -3px; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.namaste-row:nth-child(2) span { color: var(--muted); }
+.namaste-row:nth-child(3) span { color: var(--green); }
+.namaste-row span.home { color: var(--accent); }
+@keyframes namaste { to { transform: translateX(-50%); } }
 .hero-badge { position: absolute !important; width: auto !important; right: clamp(1rem, 5vw, 5rem); top: clamp(1rem, 4vw, 2.5rem); }
 @media (max-width: 52rem) { .hero-badge { display: none; } }
-.hero .eyebrow { animation: rise .7s both; }
+.hero .hero-kicker { font-family: var(--display); font-weight: 600; font-size: .85rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; }
 .hero h1 { animation: rise .9s .1s cubic-bezier(.2,.7,.2,1) both; }
 .hero .lead { animation: rise .9s .3s both; }
 .hero .next { animation: rise .9s .6s both; }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
-h1 em { background: linear-gradient(transparent 72%, var(--accent-soft) 72%) no-repeat; background-size: 0 100%; animation: underline 1s 1s forwards; }
-@keyframes underline { to { background-size: 100% 100%; } }
+/* "digital divide": the two words start apart and close the gap, in a warm gradient */
+.bridge { display: inline-block; white-space: nowrap; }
+/* The gradient only paints inside the box, and the tight line height cuts off descenders
+   like the "g", so pad the box downwards and pull the layout back with a matching margin. */
+.bridge span { display: inline-block; -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em .04em .2em; margin: -.06em -.04em -.2em; }
+/* Split one gradient across the two words so it flows from amber to deep red */
+.bridge span:first-child { background-image: linear-gradient(100deg, #f59e0b, var(--accent)); }
+.bridge span:last-child { background-image: linear-gradient(100deg, var(--accent), #b4231a); }
+.bridge span:first-child { animation: closeLeft 1.4s .7s cubic-bezier(.2,.8,.2,1) both; }
+.bridge span:last-child { animation: closeRight 1.4s .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes closeLeft { from { transform: translateX(-.45em); opacity: .35; } }
+@keyframes closeRight { from { transform: translateX(.45em); opacity: .35; } }
 
 /* Made in India badge */
 .badge { position: relative; width: var(--size); height: var(--size); display: grid; place-items: center; flex: none; }
@@ -108,7 +127,7 @@ button:hover { border-color: var(--fg); }
 .js .in .anatomy .parts button:nth-child(2) { transition-delay: .15s; }
 .js .in .anatomy .parts button:nth-child(3) { transition-delay: .3s; }
 .js .in .anatomy .parts button:nth-child(4) { transition-delay: .45s; }
-.stat { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 3.5rem; }
+.stat { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2.5rem; }
 .stat strong { font-family: var(--display); font-weight: 700; font-size: clamp(5rem, 16vw, 9rem); line-height: .9; color: var(--accent); letter-spacing: -.05em; }
 .stat p { max-width: 26rem; font-size: 1.2rem; font-weight: 500; }
 .stat small { display: block; margin-top: .5rem; font-size: .8rem; font-weight: 400; color: var(--muted); }
@@ -183,10 +202,10 @@ footer.site .te { color: var(--accent); font-size: 1.1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .namaste-row { transform: translateX(-10%); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal, .js .anatomy .parts button { opacity: 1; transform: none; }
   .badge .ring { transform: none; }
-  h1 em { background-size: 100% 100%; }
 }
 .pill { white-space: nowrap; }
 @media (max-width: 26rem) { .brand span:not(.te) { display: none; } }
@@ -226,7 +245,7 @@ footer.site { flex-wrap: wrap; text-align: left; }
   .road .dot { position: absolute; left: 0; top: .35rem; }
   .road .status { margin-top: 0; }
 }
-.how { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-top: 3rem; }
+.how { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-top: 2.25rem; }
 .how li { display: grid; gap: .3rem; padding: 1.25rem; border-radius: 1.25rem; background: var(--soft); }
 .how strong { font-family: var(--display); font-weight: 600; font-size: 1.05rem; }
 .how span { font-size: .92rem; color: var(--muted); }

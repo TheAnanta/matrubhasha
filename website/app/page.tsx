@@ -35,7 +35,14 @@ const HOW = [
   ["Open to build on", "Tools developers and products can use to bring voice to everyone."],
 ];
 
-const FLOATING = ["అ", "మా", "భా", "ష", "తె", "లు", "ను", "క"];
+// "Namaste" and its everyday equivalents across India.
+const GREETINGS: [string, string][] = [
+  ["te", "నమస్తే"], ["hi", "नमस्ते"], ["ta", "வணக்கம்"], ["kn", "ನಮಸ್ಕಾರ"], ["ml", "നമസ്കാരം"],
+  ["bn", "নমস্কার"], ["gu", "નમસ્તે"], ["mr", "नमस्कार"], ["pa", "ਸਤ ਸ੍ਰੀ ਅਕਾਲ"], ["or", "ନମସ୍କାର"],
+  ["as", "নমস্কাৰ"], ["ur", "آداب"], ["en", "Namaste"],
+];
+// Each row starts at a different point in the list so the rows never line up.
+const ROWS = [0, 4, 8].map((start) => [...GREETINGS.slice(start), ...GREETINGS.slice(0, start)]);
 
 const PEOPLE = [
   ["రైతు", "Farmers", "could list a harvest, hear new orders and ask who is collecting, just by speaking."],
@@ -82,18 +89,22 @@ export default function Home() {
       <main>
         {/* 1. The promise */}
         <section id="start" className="scene hero">
-          <div className="floating" aria-hidden="true">
-            {FLOATING.map((l, i) => (
-              <span key={l} className="te" style={{ ["--i" as string]: i, left: `${3 + i * 12}%`, top: `${[6, 52, 18, 70, 34, 60, 10, 44][i]}%` }}>{l}</span>
+          <div className="hero-badge"><MadeInIndia /></div>
+          <p className="hero-kicker">Made for the way India speaks</p>
+          <h1>Voice unlocks and breaks India’s <em className="bridge"><span>digital</span> <span>divide.</span></em></h1>
+          <p className="lead">
+            Speaking is the fastest way to share an idea. No keyboard, no menus, no spelling. Just say it, in the
+            language you grew up with, and be understood.
+          </p>
+          <div className="namaste" aria-label="Namaste, in many Indian languages">
+            {ROWS.map((row, r) => (
+              <div key={r} className="namaste-row" aria-hidden="true">
+                {[0, 1].map((copy) => row.map(([lang, word]) => (
+                  <span key={`${copy}-${lang}`} lang={lang} className={lang === "te" ? "te home" : ""}>{word}</span>
+                )))}
+              </div>
             ))}
           </div>
-          <div className="hero-badge"><MadeInIndia /></div>
-          <p className="eyebrow">Communicate clearly, and at the speed of creativity.</p>
-          <h1>Voice unlocks and breaks India’s <em>digital divide.</em></h1>
-          <p className="lead">
-            No keyboard. No menus. No spelling. Hundreds of millions of people could simply <strong>speak</strong> to
-            the technology around them, in the language they grew up with.
-          </p>
           <Next to="catch">But there is a catch</Next>
         </section>
 
