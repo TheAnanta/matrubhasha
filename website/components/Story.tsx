@@ -86,8 +86,12 @@ export default function Story({ t }: { t: Dict }) {
               </p>
             </div>
             <figure className="hero-art">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero-grandma.webp" alt={t.hero.artAlt} width={768} height={992} fetchPriority="high" />
+              {/* Phones get the full scene, edge to edge; wider screens get the cut-out figure. */}
+              <picture>
+                <source media="(max-width: 52rem)" srcSet="/hero-grandma-mobile.webp" width={1152} height={864} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/hero-grandma.webp" alt={t.hero.artAlt} width={768} height={992} fetchPriority="high" />
+              </picture>
             </figure>
           </div>
           <Next to="vision">{t.hero.next}</Next>
