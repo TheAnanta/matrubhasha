@@ -44,7 +44,7 @@ export default function Story({ t }: { t: Dict }) {
   const first = MILESTONES[0];
   const say = (text: string) =>
     text.replace("{version}", (demo ?? first).version).replace("{hours}", String(first.hours));
-  const [h1Before, digital, divide, h1After] = t.hero.h1;
+  const [visionBefore, digital, divide, visionAfter] = t.vision.h2;
   return (
     <div className="story" lang={t.lang}>
       <div className="progress" aria-hidden="true" />
@@ -63,22 +63,51 @@ export default function Story({ t }: { t: Dict }) {
       <StoryNav scenes={t.scenes} label={t.storyLabel} />
 
       <main>
-        {/* 1. The promise */}
+        {/* 1. What we do: the problem and the fix, at a glance */}
         <section id="start" className="scene hero">
-          <div className="hero-badge"><MadeInIndia /></div>
-          <p className="hero-kicker">{t.hero.kicker}</p>
-          <h1>{h1Before}<em className="bridge"><span>{digital}</span> <span>{divide}</span></em>{h1After}</h1>
-          <p className="lead">{t.hero.lead}</p>
-          <p className="what">
-            <span className="what-label">{t.hero.whatLabel}</span>
-            {t.hero.what}
-          </p>
-          <div className="cta">
-            <a className="primary" href="#join">{t.hero.ctaVoice}</a>
-            <a className="secondary" href="#updates">{t.hero.ctaUpdates}</a>
+          <div className="hero-badge"><MadeInIndia size="6rem" /></div>
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <p className="hero-kicker">{t.hero.kicker}</p>
+              <h1><Em parts={t.hero.h1} /></h1>
+              <p className="lead">{t.hero.lead}</p>
+              <div className="cta">
+                <a className="primary" href="#join">{t.hero.ctaVoice}</a>
+                <a className="secondary" href="#updates">{t.hero.ctaUpdates}</a>
+              </div>
+              <p className="crowd-note">{t.hero.crowd}</p>
+              <p className="supported">
+                <span>{t.hero.supported}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/gitam.png" alt={t.hero.gitamAlt} width={640} height={275} />
+                <span className="logo-rule" aria-hidden="true" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/gitam-vdc.png" alt={t.hero.supportedAlt} width={891} height={345} />
+              </p>
+            </div>
+            <figure className="hero-art">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/hero-grandma.webp" alt={t.hero.artAlt} width={768} height={992} fetchPriority="high" />
+            </figure>
           </div>
-          <p className="crowd-note">{t.hero.crowd}</p>
-          <div className="namaste" aria-label={t.hero.namasteLabel}>
+          <Next to="vision">{t.hero.next}</Next>
+        </section>
+
+        {/* 2. The vision */}
+        <section id="vision" className="scene vision">
+          {/* The divide, drawn: one side has every tool, the other is left behind. */}
+          <div className="vision-grid">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="vision-side left reveal" src="/vision-connected.webp" alt={t.vision.connectedAlt} width={935} height={1125} loading="lazy" decoding="async" />
+            <div className="vision-copy">
+              <p className="kicker reveal">{t.vision.kicker}</p>
+              <h2 className="reveal">{visionBefore}<em className="bridge"><span>{digital}</span> <span>{divide}</span></em>{visionAfter}</h2>
+              <p className="body reveal">{t.vision.body}</p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="vision-side right reveal" src="/vision-left-out.webp" alt={t.vision.leftOutAlt} width={600} height={1125} loading="lazy" decoding="async" />
+          </div>
+          <div className="namaste" aria-label={t.vision.namasteLabel}>
             {ROWS.map((row, r) => (
               <div key={r} className="namaste-row" aria-hidden="true">
                 {[0, 1].map((copy) => row.map(([lang, word]) => (
@@ -87,10 +116,10 @@ export default function Story({ t }: { t: Dict }) {
               </div>
             ))}
           </div>
-          <Next to="catch">{t.hero.next}</Next>
+          <Next to="catch">{t.vision.next}</Next>
         </section>
 
-        {/* 2. The catch */}
+        {/* 3. The catch */}
         <section id="catch" className="scene">
           <figure className="farmer reveal">
             <img src="/farmer-field.jpg" alt={t.catch.photoAlt} width={2000} height={1120} loading="lazy" decoding="async" />
@@ -237,7 +266,42 @@ export default function Story({ t }: { t: Dict }) {
               )}
             </div>
           </div>
-          <Next to="join">{t.tryNow.next}</Next>
+          <Next to="team">{t.tryNow.next}</Next>
+        </section>
+
+        {/* Who we are: the team and what we've built before */}
+        <section id="team" className="scene team">
+          <p className="kicker reveal">{t.team.kicker}</p>
+          <h2 className="reveal"><Em parts={t.team.h2} /></h2>
+          <p className="body reveal">{t.team.body}</p>
+          <dl className="facts reveal">
+            {t.team.stats.map(([value, label]) => (
+              <div key={label}><dt>{value}</dt><dd>{label}</dd></div>
+            ))}
+          </dl>
+          <div className="team-grid">
+            <div className="reveal">
+              <h3>{t.team.teamLabel}</h3>
+              <ul className="members">
+                {t.team.members.map(([name, note]) => (
+                  <li key={name}>
+                    <span className="initial" aria-hidden="true">{name[0]}</span>
+                    <span><strong>{name}</strong>{note && <small>{note}</small>}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="reveal" style={d(0.1)}>
+              <h3>{t.team.projectsLabel}</h3>
+              <ul className="projects">
+                {t.team.projects.map(([name, url]) => (
+                  <li key={name}>{url ? <a href={url} target="_blank" rel="noreferrer">{name} ↗</a> : name}</li>
+                ))}
+                <li className="more">{t.team.moreProjects}</li>
+              </ul>
+            </div>
+          </div>
+          <Next to="join">{t.team.next}</Next>
         </section>
 
         {/* 7. Your part */}
@@ -251,10 +315,6 @@ export default function Story({ t }: { t: Dict }) {
                 <li key={title} className="reveal" style={d(i * 0.1)}><strong>{title}</strong> {text}</li>
               ))}
             </ul>
-            <div className="about reveal">
-              <h3>{t.join.aboutTitle}</h3>
-              <p>{t.join.about}</p>
-            </div>
           </div>
           <div id="updates" className="form-card reveal" style={d(0.15)}>
             <JoinTabs
