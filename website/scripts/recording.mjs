@@ -4,6 +4,7 @@
 //   npm run recording -- find   <recording-id>
 //   npm run recording -- delete <recording-id>          (asks before deleting)
 //   npm run recording -- delete <recording-id> --yes    (no question)
+//   npm run recording -- reindex                         (repair the public counts)
 //
 // Reads the R2 keys from .env.local. Deleting removes the audio and its details,
 // then writes a small note to deletions/<id>.json (the ID and the time only, no
@@ -18,8 +19,8 @@ import {
 const [command, id, flag] = process.argv.slice(2);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-if (!["find", "delete"].includes(command) || !UUID.test(id ?? "")) {
-  console.log("Usage: npm run recording -- find|delete <recording-id> [--yes]");
+if (command !== "reindex" && (!["find", "delete"].includes(command) || !UUID.test(id ?? ""))) {
+  console.log("Usage: npm run recording -- find|delete <recording-id> [--yes]  |  reindex");
   process.exit(1);
 }
 
@@ -35,19 +36,48 @@ const s3 = new S3Client({
   credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY },
 });
 
-// Recordings live at recordings/<date>/<id>.<ext>. The date is not in the ID,
-// so look through the recordings for files named after it.
-async function findKeys(recordingId) {
+async function list(Prefix) {
   const keys = [];
   let ContinuationToken;
   do {
-    const page = await s3.send(new ListObjectsV2Command({ Bucket: R2_BUCKET, Prefix: "recordings/", ContinuationToken }));
-    for (const o of page.Contents ?? []) {
-      if (o.Key.split("/").pop().startsWith(recordingId + ".")) keys.push(o.Key);
-    }
+    const page = await s3.send(new ListObjectsV2Command({ Bucket: R2_BUCKET, Prefix, ContinuationToken }));
+    keys.push(...(page.Contents ?? []).map((o) => o.Key));
     ContinuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
   } while (ContinuationToken);
   return keys;
+}
+
+async function read(Key) {
+  return JSON.parse(await (await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key }))).Body.transformToString());
+}
+
+async function remove(keys) {
+  for (let i = 0; i < keys.length; i += 1000) {
+    await s3.send(new DeleteObjectsCommand({ Bucket: R2_BUCKET, Delete: { Objects: keys.slice(i, i + 1000).map((Key) => ({ Key })) } }));
+  }
+}
+
+// Recordings live at recordings/<date>/<id>.<ext>, and each has a count entry at
+// stats/<id>_<seconds>. The date is not in the ID, so search by file name.
+async function findKeys(recordingId) {
+  const files = (await list("recordings/")).filter((k) => k.split("/").pop().startsWith(recordingId + "."));
+  return [...files, ...(await list(`stats/${recordingId}_`))];
+}
+
+// Rebuild the count entries from the recordings themselves.
+if (command === "reindex") {
+  const wanted = new Set();
+  for (const key of (await list("recordings/")).filter((k) => k.endsWith(".json"))) {
+    const r = await read(key);
+    const seconds = r.countedSeconds ?? Math.max(0, Math.floor(Math.min(r.seconds ?? 0, 300)));
+    const entry = `stats/${r.id}_${seconds}`;
+    await s3.send(new PutObjectCommand({ Bucket: R2_BUCKET, Key: entry, Body: new Uint8Array(0), ContentLength: 0 }));
+    wanted.add(entry);
+  }
+  const stale = (await list("stats/")).filter((k) => !wanted.has(k));
+  await remove(stale);
+  console.log(`Counted ${wanted.size} recordings, removed ${stale.length} stale entries.`);
+  process.exit(0);
 }
 
 const id_ = id.toLowerCase();
@@ -59,8 +89,7 @@ if (keys.length === 0) {
 
 const jsonKey = keys.find((k) => k.endsWith(".json"));
 if (jsonKey) {
-  const body = await (await s3.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: jsonKey }))).Body.transformToString();
-  const r = JSON.parse(body);
+  const r = await read(jsonKey);
   console.log(`Recording ${r.id}`);
   console.log(`  received:  ${r.receivedAt}`);
   console.log(`  topic:     ${r.prompt?.en ?? r.prompt?.id}`);
@@ -83,7 +112,7 @@ if (flag !== "--yes") {
   }
 }
 
-await s3.send(new DeleteObjectsCommand({ Bucket: R2_BUCKET, Delete: { Objects: keys.map((Key) => ({ Key })) } }));
+await remove(keys);
 await s3.send(new PutObjectCommand({
   Bucket: R2_BUCKET,
   Key: `deletions/${id_}.json`,

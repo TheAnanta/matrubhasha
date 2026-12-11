@@ -5,7 +5,7 @@ import type { Dict } from "../lib/i18n";
 import Turnstile, { turnstileEnabled } from "./Turnstile";
 
 const MIN_SECONDS = 10;
-const MAX_SECONDS = 180;
+const MAX_SECONDS = 300;
 
 type Phase = "idle" | "recording" | "review" | "uploading" | "done";
 
@@ -140,6 +140,7 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
         setRecordingId(data.id);
         setMessage("");
         setPhase("done");
+        window.dispatchEvent(new Event("mb:recorded")); // refresh the live counts
         return;
       }
       problem = errors[data.error] ?? errors.server;
@@ -181,7 +182,7 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
             ))}
           </div>
         )}
-        {phase === "recording" && <p className="timer"><span className="rec-dot" /> {time} <small>/ 3:00</small></p>}
+        {phase === "recording" && <p className="timer"><span className="rec-dot" /> {time} <small>/ 5:00</small></p>}
         {phase === "idle" && <button className="primary mic" onClick={() => dialog.current?.showModal()}>{t.start}</button>}
         {phase === "recording" && <button className="primary mic" onClick={stop}>{t.stop}</button>}
         {(phase === "review" || phase === "uploading") && audio && (

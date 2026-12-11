@@ -90,6 +90,10 @@ export default function Privacy() {
           them without names or contact details, and with only broad details such as age range, gender and state or
           region.
         </li>
+        <li>
+          <strong>Totals on our website:</strong> we publicly show how many recordings we have received and how many
+          hours they add up to. These totals say nothing about any one person.
+        </li>
         <li><strong>Authorities</strong>, when the law requires it.</li>
       </ul>
 

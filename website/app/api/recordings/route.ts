@@ -1,25 +1,16 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { AGES, CONSENT, CONSENT_VERSION, GENDERS, PROMPTS } from "../../../lib/consent";
 import { protect } from "../../../lib/protect";
+import { r2 } from "../../../lib/r2";
+import { index } from "../../../lib/stats";
 
 export const runtime = "nodejs";
 
-const MAX_BYTES = 6 * 1024 * 1024; // about 3 minutes of compressed audio, with room to spare
+const MAX_BYTES = 12 * 1024 * 1024; // 5 minutes even at a browser's higher quality settings
 const TYPES: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg" };
 
 // Errors are short codes; the page shows them in the reader's language.
 const fail = (error: string, status: number) => Response.json({ error }, { status });
-
-function r2() {
-  const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET } = process.env;
-  if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET) return null;
-  const client = new S3Client({
-    region: "auto",
-    endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY },
-  });
-  return { client, bucket: R2_BUCKET };
-}
 
 export async function POST(request: Request) {
   const storage = r2();
@@ -56,6 +47,10 @@ export async function POST(request: Request) {
   const lang = field("lang") === "te" ? "te" : "en";
   const wording = CONSENT[lang];
 
+  // The length comes from the browser, so cap it: 5 minutes at most, and never
+  // more than the file size could hold (browsers record well over 3 KB per second).
+  const countedSeconds = Math.max(0, Math.floor(Math.min(Number(field("seconds")) || 0, 300, audio.size / 3000)));
+
   // No IP address or name is stored.
   const record = {
     id,
@@ -64,6 +59,7 @@ export async function POST(request: Request) {
     mimeType: audio.type,
     bytes: audio.size,
     seconds: Number(field("seconds")) || null,
+    countedSeconds,
     prompt,
     speaker: { age, gender, district, firstLanguage },
     consent: {
@@ -85,6 +81,10 @@ export async function POST(request: Request) {
   } catch {
     return fail("server", 502);
   }
+
+  // The recording is already safe, so a counting failure must not fail the upload.
+  // "npm run recording -- reindex" repairs any missed count.
+  await index(storage, id, countedSeconds).catch(() => {});
 
   return Response.json({ id });
 }

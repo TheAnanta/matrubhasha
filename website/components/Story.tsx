@@ -9,6 +9,8 @@ import CountUp from "./CountUp";
 import ScrollEffects from "./ScrollEffects";
 import MadeInIndia from "./MadeInIndia";
 import StoryNav from "./StoryNav";
+import Progress from "./Progress";
+import { MILESTONES } from "../lib/milestones";
 import { LanguageGate, LanguageSwitch } from "./Language";
 
 const d = (s: number) => ({ ["--d" as string]: `${s}s` });
@@ -37,6 +39,11 @@ function Next({ to, children }: { to: string; children: React.ReactNode }) {
 }
 
 export default function Story({ t }: { t: Dict }) {
+  // The newest released version with a demo link, if there is one.
+  const demo = [...MILESTONES].reverse().find((m) => m.released && m.tryUrl);
+  const first = MILESTONES[0];
+  const say = (text: string) =>
+    text.replace("{version}", (demo ?? first).version).replace("{hours}", String(first.hours));
   const [h1Before, digital, divide, h1After] = t.hero.h1;
   return (
     <div className="story" lang={t.lang}>
@@ -189,7 +196,48 @@ export default function Story({ t }: { t: Dict }) {
               <li key={title} className="reveal" style={d(i * 0.1)}><strong>{title}</strong><span>{text}</span></li>
             ))}
           </ul>
-          <Next to="join">{t.road.next}</Next>
+          <Next to="progress">{t.road.next}</Next>
+        </section>
+
+        {/* Live progress towards each model version */}
+        <section id="progress" className="scene">
+          <p className="kicker reveal">{t.progress.kicker}</p>
+          <h2 className="reveal"><Em parts={t.progress.h2} /></h2>
+          <div className="reveal"><Progress t={t.progress} /></div>
+          <Next to="benefits">{t.progress.next}</Next>
+        </section>
+
+        {/* What's in it for you */}
+        <section id="benefits" className="scene">
+          <p className="kicker reveal">{t.benefits.kicker}</p>
+          <h2 className="reveal"><Em parts={t.benefits.h2} /></h2>
+          <ul className="benefits">
+            {t.benefits.items.map(([title, text], i) => (
+              <li key={title} className="reveal" style={d(i * 0.1)}><strong>{title}</strong><span>{text}</span></li>
+            ))}
+          </ul>
+          <Next to="try">{t.benefits.next}</Next>
+        </section>
+
+        {/* Try now: locked until a released version has a demo link */}
+        <section id="try" className="scene">
+          <p className="kicker reveal">{t.tryNow.kicker}</p>
+          <h2 className="reveal"><Em parts={t.tryNow.h2} /></h2>
+          <div className={`try reveal ${demo ? "open" : "locked"}`}>
+            <span className="try-mic" aria-hidden="true">{demo ? "●" : "🔒"}</span>
+            <p>{say(demo ? t.tryNow.ready : t.tryNow.soon)}</p>
+            <div className="cta">
+              {demo ? (
+                <a className="primary" href={demo.tryUrl} target="_blank" rel="noreferrer">{say(t.tryNow.open)}</a>
+              ) : (
+                <>
+                  <a className="primary" href="#join">{t.tryNow.voice}</a>
+                  <a className="secondary" href="#updates">{t.tryNow.notify}</a>
+                </>
+              )}
+            </div>
+          </div>
+          <Next to="join">{t.tryNow.next}</Next>
         </section>
 
         {/* 7. Your part */}
