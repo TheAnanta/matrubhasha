@@ -125,25 +125,32 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
     if (!audio) return;
     setPhase("uploading");
     setMessage(t.uploading);
-    const body = new FormData();
-    body.append("audio", audio.blob);
-    body.append("promptId", prompt.id);
-    body.append("seconds", String(seconds));
-    body.append("lang", lang);
-    body.append("turnstile", token);
-    Object.entries(details).forEach(([k, v]) => body.append(k, v));
+    const type = audio.blob.type;
+    const post = (url: string, data: object) =>
+      fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+
     let problem = errors.network;
     try {
-      const res = await fetch("/api/recordings", { method: "POST", body });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.id) {
-        setRecordingId(data.id);
-        setMessage("");
-        setPhase("done");
-        window.dispatchEvent(new Event("mb:recorded")); // refresh the live counts
-        return;
+      // 1. Ask for a one-time upload link.
+      const start = await post("/api/recordings", {
+        ...details, promptId: prompt.id, seconds, lang, turnstile: token, type, size: audio.blob.size,
+      });
+      const ticket = await start.json().catch(() => ({}));
+      if (!start.ok) {
+        problem = errors[ticket.error] ?? errors.server;
+      } else {
+        // 2. Send the audio straight to storage. 3. Tell the site it has arrived.
+        const sent = await fetch(ticket.uploadUrl, { method: "PUT", headers: { "content-type": type }, body: audio.blob });
+        const done = sent.ok ? await post("/api/recordings/complete", { id: ticket.id }) : null;
+        if (done?.ok) {
+          setRecordingId(ticket.id);
+          setMessage("");
+          setPhase("done");
+          window.dispatchEvent(new Event("mb:recorded")); // refresh the live counts
+          return;
+        }
+        problem = errors.server;
       }
-      problem = errors[data.error] ?? errors.server;
     } catch {}
     setMessage(problem);
     setPhase("review");

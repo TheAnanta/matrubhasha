@@ -108,6 +108,7 @@ export default function Privacy() {
         <li><strong>Recordings:</strong> until you withdraw consent and ask us to delete them, or until we no longer need them for the purposes above, whichever comes first.</li>
         <li><strong>Messages:</strong> up to two years after our last contact with you, unless an ongoing partnership needs them for longer.</li>
         <li><strong>Update emails:</strong> until you unsubscribe.</li>
+        <li><strong>Uploads that do not finish:</strong> deleted automatically within a few days.</li>
       </ul>
 
       <h2>6. What deletion can and cannot undo</h2>

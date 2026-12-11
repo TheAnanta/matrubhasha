@@ -29,7 +29,7 @@ function clientIp(request: Request) {
   );
 }
 
-function sameOrigin(request: Request) {
+export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return true; // not sent by a browser form; the other checks still apply
   let host: string;

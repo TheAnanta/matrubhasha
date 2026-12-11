@@ -76,6 +76,12 @@ if (command === "reindex") {
   }
   const stale = (await list("stats/")).filter((k) => !wanted.has(k));
   await remove(stale);
+
+  // Uploads that never finished: clear anything left under pending/ for a day.
+  const { Contents = [] } = await s3.send(new ListObjectsV2Command({ Bucket: R2_BUCKET, Prefix: "pending/" }));
+  const abandoned = Contents.filter((o) => Date.now() - o.LastModified.getTime() > 86_400_000).map((o) => o.Key);
+  await remove(abandoned);
+  console.log(`Removed ${abandoned.length} unfinished upload files.`);
   console.log(`Counted ${wanted.size} recordings, removed ${stale.length} stale entries.`);
   process.exit(0);
 }

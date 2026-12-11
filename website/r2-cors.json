@@ -1,0 +1,8 @@
+[
+  {
+    "AllowedOrigins": ["https://matrubhasha.co.in", "http://localhost:3000", "http://localhost:3010"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
