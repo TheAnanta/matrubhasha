@@ -39,8 +39,9 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
     if (phase === "recording" && seconds >= MAX_SECONDS) recorder.current?.stop();
   }, [phase, seconds]);
 
-  function nextPrompt() {
-    setPromptIndex((promptIndex + 1) % PROMPTS.length);
+  // Step through the questions; wraps around at either end.
+  function movePrompt(step: number) {
+    setPromptIndex((promptIndex + step + PROMPTS.length) % PROMPTS.length);
   }
 
   async function start(form: HTMLFormElement) {
@@ -167,19 +168,26 @@ export default function VoiceRecorder({ t, errors, lang }: { t: Dict["recorder"]
         <p>{t.doneText}</p>
         <p className="rec-id">{t.idLabel} <code>{recordingId}</code></p>
         <p className="fine">{t.keepId}</p>
-        <button className="primary" onClick={() => { discard(); nextPrompt(); }}>{t.recordAnother}</button>
+        <button className="primary" onClick={() => { discard(); movePrompt(1); }}>{t.recordAnother}</button>
       </div>
     );
   }
 
   return (
     <div className="recorder">
-      <p className="rec-label">{t.label}</p>
+      <div className="rec-head">
+        <p className="rec-label">{t.label}</p>
+        {/* Arrows only before recording, so a recording always matches its question. */}
+        <div className="q-nav">
+          {phase === "idle" && <button type="button" className="q-arrow" onClick={() => movePrompt(-1)} aria-label={t.prevQuestion}>←</button>}
+          <span className="q-count">{t.question} {promptIndex + 1}<small> / {PROMPTS.length}</small></span>
+          {phase === "idle" && <button type="button" className="q-arrow" onClick={() => movePrompt(1)} aria-label={t.nextQuestion}>→</button>}
+        </div>
+      </div>
       <div className="prompt" aria-live="polite">
         <p className="te" lang="te">{prompt.te}</p>
         {t.showEnglish && <p className="prompt-en" lang="en">{prompt.en}</p>}
       </div>
-      {phase === "idle" && <button className="link" onClick={nextPrompt}>{t.another}</button>}
 
       <div className={`rec-stage is-${phase}`}>
         {phase === "recording" && (

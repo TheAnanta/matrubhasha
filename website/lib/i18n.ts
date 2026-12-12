@@ -213,7 +213,9 @@ export const en = {
   recorder: {
     label: "Talk about this, in your own words",
     showEnglish: true,
-    another: "Give me another topic",
+    question: "Question",
+    prevQuestion: "Previous question",
+    nextQuestion: "Next question",
     start: "● Start recording",
     stop: "■ Stop",
     again: "Record again",
@@ -502,7 +504,9 @@ export const te: Dict = {
   recorder: {
     label: "దీని గురించి మీ సొంత మాటల్లో మాట్లాడండి",
     showEnglish: false,
-    another: "మరో అంశం ఇవ్వండి",
+    question: "ప్రశ్న",
+    prevQuestion: "మునుపటి ప్రశ్న",
+    nextQuestion: "తదుపరి ప్రశ్న",
     start: "● రికార్డింగ్ ప్రారంభించండి",
     stop: "■ ఆపండి",
     again: "మళ్లీ రికార్డ్ చేయండి",
